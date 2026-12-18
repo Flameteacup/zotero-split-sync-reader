@@ -2,7 +2,6 @@ import { registerNotifier, registerPreferencePane } from "./modules/register";
 import { SplitViewFactory } from "./modules/splitView";
 import { initLocale } from "./utils/locale";
 import { registerPrefsScripts } from "./modules/preferenceScript";
-import { createZToolkit } from "./utils/ztoolkit";
 
 async function onStartup() {
   await Promise.all([
@@ -15,7 +14,6 @@ async function onStartup() {
 
   SplitViewFactory.registerContextMenu();
   SplitViewFactory.registerSessionRestore();
-  SplitViewFactory.registerTabLookup();
   SplitViewFactory.registerPrefObservers();
   SplitViewFactory.registerSplitTabTitleItemNotifier();
   SplitViewFactory.registerPromptCommands();
@@ -34,23 +32,13 @@ async function onStartup() {
 }
 
 async function onMainWindowLoad(win: _ZoteroTypes.MainWindow): Promise<void> {
-  // Create ztoolkit for every window
-  addon.data.ztoolkit = createZToolkit();
-
-  win.MozXULElement.insertFTLIfNeeded(
-    `${addon.data.config.addonRef}-mainWindow.ftl`,
-  );
+  SplitViewFactory.onMainWindowLoad(win);
 }
 
 async function onMainWindowUnload(win: Window): Promise<void> {
-  // Clean up split-view resources when the main window is unloaded.
-  // This prevents keeping references to DOM nodes and windows that
-  // become "dead objects" after Zotero is closed and reopened.
-  SplitViewFactory.unregisterAll();
-
-  // Cleanup ztoolkit and any open dialog windows.
-  ztoolkit.unregisterAll();
-  addon.data.dialog?.window?.close();
+  // Clean up only split views and tab hooks owned by this main window,
+  // keeping global observers/commands alive for future windows.
+  SplitViewFactory.onMainWindowUnload(win);
 }
 
 function onShutdown(): void {

@@ -16,6 +16,7 @@ declare namespace _ZoteroTypes {
       "autoReconcileSettleMs": number;
       "syncMode": string;
       "pageSyncOffset": number;
+      "enableShortcuts": boolean;
     };
   }
 }

@@ -5,14 +5,12 @@
 
 ## 1. 结果
 
-| 指标                                                          | z10 基线  | lite 现状 | 变化   |
-| ------------------------------------------------------------- | --------- | --------- | ------ |
-| 源码目录体积                                                  | 216 MB    | 1.2 MB    | −99.4% |
-| 发布包 `split-view-sync-reader.xpi`                           | 93,093 B  | 62,228 B  | −33.2% |
-| 包内主脚本 `content/scripts/*.js`                             | 387,551 B | 176,333 B | −54.5% |
-| xpi 解压后总字节                                              | 414,650 B | 203,432 B | −50.9% |
-| TypeScript 源码行数（`find src -name '*.ts' \| xargs wc -l`） | 9,780     | 9,205     | −575   |
-| 运行时测试用例                                                | 13 通过   | 21 通过   | +8     |
+| 指标                                | z10 基线  | v1.3.2 lite | v1.5.0 lite2 |
+| ----------------------------------- | --------- | ----------- | ------------ |
+| 发布包 `split-view-sync-reader.xpi` | 93,093 B  | 62,228 B    | 64,610 B     |
+| 包内主脚本 `content/scripts/*.js`   | 387,551 B | 176,333 B   | 176,518 B    |
+| xpi 解压后总字节                    | 414,650 B | 203,432 B   | 207,510 B    |
+| 包内文件数                          | 29        | 29          | 26           |
 
 脚本体积分三步下降，每步都可单独复现：
 
@@ -38,20 +36,16 @@
 `node_modules` 内部：`@swc` 70 MB、`typescript` 23 MB、`@octokit` 12 MB、`es-toolkit` 12 MB、`@esbuild` 10 MB、`@typescript-eslint` 9 MB、`prettier` 8.4 MB。
 运行时依赖只有一个：`zotero-plugin-toolkit`（其余全是 devDependencies）。也就是说 216 MB 里有约 214 MB 是构建工具与测试 profile，和插件本身无关。
 
-lite 目录采取的做法：
+lite2 当前已使用独立安装的 `node_modules`（不再使用符号链接），并已初始化本地 Git 仓库（`*.xpi`、`.scaffold/`、`tsconfig.tsbuildinfo`、`node_modules/` 均已纳入 `.gitignore`）。
 
-- 不复制 `node_modules`，而是 `ln -sfn ../zotero-split-sync-z10/node_modules node_modules` 复用同一份安装（`du` 视为符号链接，不计体积）。
-- 不复制 `doc`（截图）、`.scaffold`（构建产物 + 测试 profile）、`.git`、`*.zip`、`tsconfig.tsbuildinfo`。
-- 需要清理时手动删除即可，scaffold CLI 没有 `clean` 子命令：`rm -rf .scaffold tsconfig.tsbuildinfo` 释放约 450 KB；测试一次会重新生成 17 MB 的 `.scaffold/test`。
+## 3. 发布包构成（v1.5.0 xpi 内部，共 26 个文件）
 
-另外父目录 `/home/ubuntu/桌面/Zotero_sametimecontrol` 还放着一个 67.5 MB 的 `zotero-split-sync-z10.zip`（另有 hjfy 2.4 MB、上游 1.4 MB 两个 zip）。这些是手工打包的副本，未被本次改动触碰，确认不需要后可直接删除。
+| 内容                                                                                              | 字节    | 占解压后 |
+| ------------------------------------------------------------------------------------------------- | ------- | -------- |
+| `content/scripts/split-view-sync-reader.js`                                                       | 176,518 | 85.1%    |
+| 其余全部（`preferences.xhtml`、11 个图标、4 个 ftl、`bootstrap.js`、`manifest.json`、`prefs.js`） | 30,992  | 14.9%    |
 
-## 3. 发布包构成（xpi 内部）
-
-| 内容                                                                                                               | 字节    | 占解压后 |
-| ------------------------------------------------------------------------------------------------------------------ | ------- | -------- |
-| `content/scripts/split-view-sync-reader.js`                                                                        | 176,333 | 86.7%    |
-| 其余全部（`preferences.xhtml`、9 个图标、4 个 ftl、`bootstrap.js`、`manifest.json`、`prefs.js`、`zoteroPane.css`） | 27,099  | 13.3%    |
+注：v1.5.0 已移除未使用的模板残留 `zoteroPane.css` 与 `mainWindow.ftl`，并清理了 `addon.ftl` 中的模板示例词条。
 
 静态资源没有可压缩空间（最大的是 3.1 KB 的 `svreader.svg` 和 5.5 KB 的 `preferences.xhtml`）。体积优化只能作用在那一个 JS 上。
 
@@ -81,13 +75,22 @@ src/
   index.ts                 引导：建 BasicTool、把 window/ztoolkit/addon 定义成懒全局
   addon.ts                 Addon 实例（data.config / data.ztoolkit / hooks / api）
   hooks.ts                 生命周期分发（startup / window load / shutdown / notify / prefs）
-  modules/splitView.ts     全部实际功能：分屏、滚动/缩放同步、右键菜单、Read Aloud、会话恢复
-  modules/preferenceScript.ts  设置页控件绑定
-  modules/register.ts      偏好面板注册 + Zotero.Notifier 观察者（新增，替代 examples.ts）
-  utils/                   prefs / locale / ztoolkit / readerEventBridge / splitTabTitle / window
+  modules/
+    splitView.ts                静态门面（105 行），保持对外接口兼容
+    splitView/
+      types.ts                  共享类型与 SplitTabState（123 行）
+      state.ts                  集中状态 store、容器/监听器追踪（314 行）
+      bridge.ts                 批注复制载荷、同 PDF 批注/选区同步、Read Aloud（934 行）
+      session.ts                tab lookup、tab 标题、会话数据与 viewState I/O（917 行）
+      sync.ts                   滚动/缩放/页码同步、单标签模式切换、手势自检、快捷键（1,269 行）
+      ui.ts                     工具栏按钮与主视图指示、右键菜单、分隔条、Shift+P（2,166 行）
+      lifecycle.ts              创建/切换/交换/分离/回退、会话恢复、窗口与全局生命周期（2,452 行）
+    preferenceScript.ts         设置页控件绑定
+    register.ts                 偏好面板注册 + Zotero.Notifier 观察者
+  utils/                        prefs / locale / ztoolkit / readerEventBridge / splitTabTitle / window
 ```
 
-唯一需要留意的耦合：`splitView.ts` 是一个 8,100 行的静态类，同步、缩放、菜单、标注、朗读、会话恢复都在里面。它同时是包体内最大的单一来源（59%）。
+`splitView` 子模块保持严格单向依赖（`types` → `state` → `bridge` → `session` → `sync` → `ui` → `lifecycle` → `splitView.ts`），无循环导入。
 
 ## 5. 本次做的改动（功能保持不变）
 

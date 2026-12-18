@@ -1,14 +1,4 @@
-startup-begin = Addon is loading
-startup-finish = Addon is ready
-menuitem-label = Addon Template: Helper Examples
-menupopup-label = Addon Template: Menupopup
-menuitem-submenulabel = Addon Template
-menuitem-filemenulabel = Addon Template: File Menuitem
 prefs-title = Split-View Reader
-prefs-table-title = Title
-prefs-table-detail = Detail
-tabpanel-lib-tab-label = Lib Tab
-tabpanel-reader-tab-label = Reader Tab
 splitview-menu-label = Split-View Reader
 splitview-dialog-title = Split View
 splitview-btn-open = Open
@@ -48,6 +38,19 @@ splitview-select-first-pdf = Select open PDF or type to search
 splitview-select-second-pdf = Select second PDF or type to search, or Esc to exit
 splitview-sync-toggle =
     { $state ->
+        [primary] Primary View (Sync ON): Click to unlock free scrolling
+        [secondary] Secondary View (Following Primary): Click to unlock free scrolling
         [on] Sync ON: Click to unlock free scrolling
        *[off] Free scrolling: Click to re-enable sync & align
     }
+splitview-sync-mode-tooltip =
+    { $mode ->
+        [page] Page sync (offset { $offset }): Click to switch to Scroll sync, Shift+Click to align current pages
+       *[scroll] Scroll sync: Click to switch to Page sync, Shift+Click to align current pages as offset
+    }
+splitview-switch-to-page-mode = Switch This Tab to Page Sync
+splitview-switch-to-scroll-mode = Switch This Tab to Scroll Sync
+splitview-align-page-offset = Align Current Pages as Page Offset
+splitview-mode-switched-scroll = This tab switched to Scroll sync
+splitview-mode-switched-page = This tab switched to Page sync (offset { $offset })
+splitview-page-offset-aligned = Page sync aligned (offset { $offset })

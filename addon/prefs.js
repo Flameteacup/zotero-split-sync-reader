@@ -7,3 +7,4 @@ pref("autoReconcile", true);
 pref("autoReconcileSettleMs", 400);
 pref("syncMode", "scroll");
 pref("pageSyncOffset", 0);
+pref("enableShortcuts", true);

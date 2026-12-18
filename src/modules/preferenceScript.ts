@@ -124,7 +124,6 @@ function bindPrefEvents() {
   autoReconcileCheckbox?.addEventListener("command", (e: Event) => {
     const target = e.target as HTMLInputElement;
     setPref("autoReconcile", target.checked);
-    SplitViewFactory.applyAutoReconcileSettings();
   });
 
   const reconcileSettleInput = doc.querySelector(
@@ -158,7 +157,6 @@ function bindPrefEvents() {
     const mode = isSyncMode(target.value) ? target.value : "scroll";
     setPref("syncMode", mode);
     syncSyncModeMenulist(doc, mode);
-    SplitViewFactory.applySyncModeSettings();
   });
 
   // Number input: page offset for the page-locked sync mode
@@ -171,7 +169,15 @@ function bindPrefEvents() {
     val = Math.max(-999, Math.min(999, val));
     pageSyncOffsetInput.value = String(val);
     setPref("pageSyncOffset", val);
-    SplitViewFactory.applySyncModeSettings();
+  });
+
+  // Checkbox: Enable split-view keyboard shortcuts
+  const enableShortcutsCheckbox = doc.querySelector(
+    `#zotero-prefpane-${config.addonRef}-enable-shortcuts`,
+  ) as HTMLInputElement | null;
+  enableShortcutsCheckbox?.addEventListener("command", (e: Event) => {
+    const target = e.target as HTMLInputElement;
+    setPref("enableShortcuts", target.checked);
   });
 
   // RGB inputs: Primary scrollbar color

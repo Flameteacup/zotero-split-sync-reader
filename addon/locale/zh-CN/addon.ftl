@@ -1,14 +1,4 @@
-startup-begin = 插件加载中
-startup-finish = 插件已就绪
-menuitem-label = 插件模板: 帮助工具样例
-menupopup-label = 插件模板: 弹出菜单
-menuitem-submenulabel = 插件模板：子菜单
-menuitem-filemenulabel = 插件模板: 文件菜单
 prefs-title = Split-View Reader
-prefs-table-title = 标题
-prefs-table-detail = 详情
-tabpanel-lib-tab-label = 库标签
-tabpanel-reader-tab-label = 阅读器标签
 splitview-menu-label = 分屏阅读器
 splitview-dialog-title = 分屏视图
 splitview-btn-open = 打开
@@ -48,6 +38,19 @@ splitview-select-first-pdf = 选择已打开的 PDF 或输入文字搜索
 splitview-select-second-pdf = 选择第二篇 PDF 或输入文字搜索，或按 Esc 退出
 splitview-sync-toggle =
     { $state ->
+        [primary] 主视图（同步已开启）：点击解除左右同步（自由滑动）
+        [secondary] 副视图（跟随主视图）：点击解除左右同步（自由滑动）
         [on] 同步已开启：点击解除左右同步（自由滑动）
        *[off] 自由滑动中：点击恢复左右同步并立即对齐
     }
+splitview-sync-mode-tooltip =
+    { $mode ->
+        [page] 页码同步（偏移 { $offset }）：点击切回滚动同步，Shift+点击以当前双侧页码差设为偏移
+       *[scroll] 滚动同步：点击切换为页码同步，Shift+点击以当前双侧页码差设为偏移
+    }
+splitview-switch-to-page-mode = 本标签切换为页码同步
+splitview-switch-to-scroll-mode = 本标签切换为滚动同步
+splitview-align-page-offset = 以当前双侧页码差设为页码偏移
+splitview-mode-switched-scroll = 本标签已切换为滚动同步
+splitview-mode-switched-page = 本标签已切换为页码同步（偏移 { $offset }）
+splitview-page-offset-aligned = 已按当前页码对齐（偏移 { $offset }）

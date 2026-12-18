@@ -3,19 +3,20 @@
 [![zotero target version](https://img.shields.io/badge/Zotero-8%2F9%2F10-green?style=flat-square&logo=zotero&logoColor=CC2936)](https://www.zotero.org)
 [![Using Zotero Plugin Template](https://img.shields.io/badge/Using-Zotero%20Plugin%20Template-blue?style=flat-square&logo=github)](https://github.com/windingwind/zotero-plugin-template)
 
-[English](README.md) | [简体中文](doc/README-zhCN.md)
-
 ---
 
 **Split-View Sync Reader** is a plugin for [Zotero 8/9/10](https://www.zotero.org/) that enables split-view reading same or different PDFs with optional primary-view action sync.
 
-<p align="center">
-  <img src="doc/example.png" width="1500" alt="Example" />
-</p>
-
 ## 本 fork 说明
 
 分叉自 [zerolfl/zotero-split-view-reader](https://github.com/zerolfl/zotero-split-view-reader) v1.3.0，改动如下：
+
+### 1.5.0 架构重构、稳定性修复与交互增强
+
+- **模块化拆分**：将原 `src/modules/splitView.ts`（8,993 行单类）按职责拆分为 `src/modules/splitView/` 下的 7 个子模块（`types` / `state` / `bridge` / `session` / `sync` / `ui` / `lifecycle`）加静态门面 `splitView.ts`，并建立本地 Git 版本控制与规范化的 `.gitignore`。
+- **生命周期与热路径修复**：修复 `hooks.ts` 在窗口重载/多窗口下覆盖 `ztoolkit` 与全局注销不对称的问题；将工具栏 `MutationObserver` 收窄到 `.toolbar` 并在按钮就绪后早退；`replaceBrowser` 按 `side` 彻底清理旧 iframe 监听器与 PDF.js `eventBus`；消除页码同步时的缩放抖动（`syncPagePositionNow` 不再传递字符串化 `scale`）；移除 `preferenceScript.ts` 中与偏好观察者重复的 `apply*Settings()` 调用；兼容 macOS `Cmd+=/−` 缩放回退路径。
+- **分标签页同步模式与一键对齐页码偏移**：工具栏新增同步模式徽标按钮（`S` 滚动 / `P` 页码 / `P+N` 偏移），点击可仅针对当前分屏标签切换滚动或页码同步，`Shift+点击`（或右键菜单「以当前双侧页码差设为页码偏移」）自动计算 `副窗格页码 - 主窗格页码` 并激活页码同步，状态随标签会话持久化。
+- **主视图工具栏指示与快捷键**：工具栏同步按钮区分主视图（蓝底加右下角圆点）与副视图（空心蓝框）；新增可开关的快捷键（设置 → 同步设置 → 启用分屏快捷操作）：`Alt+Shift+S` 切换同步/自由滑动、`Alt+Shift+X` 交换左右 PDF、`Alt+Shift+M` 切换本标签滚动/页码同步、`Alt+Shift+A` 以当前双侧页码差设为偏移。
 
 ### 1.4.1 功能增强
 
@@ -40,18 +41,18 @@
 
 请勿与 HJFY Split Reader 同时启用：两者分屏核心同源，会争抢同一个 reader 标签。
 
-构建产物为 `.scaffold/build/split-view-sync-reader.xpi`（`npm install && npm run build`）。目录根上另放了一份可直接安装的副本 `split-view-sync-reader-1.4.1.xpi`：在 Zotero 里"工具 → 插件 → 从文件安装插件"选它。插件 ID 与 lite 相同（`split-view-sync-reader@local.fork`），版本 **1.4.1** 会原地升级已装的旧版本，设置项保留；版本号不是 1.4.1 就说明装上的还是旧包。
+构建产物为 `.scaffold/build/split-view-sync-reader.xpi`（`npm install && npm run build`）。目录根上另放了一份可直接安装的副本 `split-view-sync-reader-1.5.0.xpi`（已加入 `.gitignore`）：在 Zotero 里"工具 → 插件 → 从文件安装插件"选它。插件 ID 保持 `split-view-sync-reader@local.fork`，版本 **1.5.0** 会原地升级已装的旧版本，设置项保留。
 
 ### 轻量副本（本目录）说明
 
-本目录（lite2）从 `zotero-split-sync-lite` 复制而来，在保留其全部体积/性能优化的基础上加入上述 1.4.0 三项功能。lite 当初是从 `zotero-split-sync-z10` 复制出的优化副本，差异只在实现与产物：
+本目录（lite2）在保留体积/性能优化的基础上完成 1.4.x–1.5.0 演进：
 
-- 构建开启 esbuild `minify`：打包脚本 387,551 B → 176,333 B，xpi 93,093 B → 62,228 B。
-- 删除模板示例模块 `src/modules/examples.ts`，保留其在用的两项注册并移入 `src/modules/register.ts`（偏好面板注册、Zotero.Notifier 观察者转发到 `hooks.onNotify`）。
-- `new ZoteroToolkit()` 换成只挂 `UI / Prompt / ProgressWindow` 的本地 `MyToolkit`，其余 12 个从未注册的工具不再进包；删除三个无引用的私有方法（`getState`、`getActiveTabState`、`closeSplitTab`）。
-- 热路径：自检去抖改为"移动截止时间"模型（每次手势约 1 个定时器，取代每个滚动事件的 `clearTimeout/setTimeout`）、按标签缓存主窗口引用、`autoReconcile(SettleMs)` 走偏好观察者镜像、滚动几何单趟读取、`onNotify` 的调试日志只在非 production 输出。
-- 新增 `test/toolkitSurface.test.ts` 锁住精简后的运行时接口，`test/annotationCopy.test.ts` 锁住"分屏复制批注必须带 `zotero://open-pdf` 链接"；lite2 另有 `test/syncMode.test.ts` 锁住 1.4.0 的同步方式面。真实 Zotero 内 **25 项测试全部通过**。补齐批注复制回调并把复制载荷改为同步写入后，打包脚本共增加约 2.3 KB。
-- 目录不装 `node_modules`，通过符号链接复用 z10 的安装；未复制 `doc/`、`.scaffold/`、`.git/`。分析、实测数据与未采纳的可选项见 [OPTIMIZATION.md](OPTIMIZATION.md)。
+- 构建开启 esbuild `minify`：打包脚本为 `176,518 B`，`.xpi` 为 `64,610 B`（26 个文件，已清理模板残留的 `zoteroPane.css`、`mainWindow.ftl` 与无用 FTL 词条）。
+- 删除模板示例模块 `src/modules/examples.ts`，保留其在用的两项注册并移入 `src/modules/register.ts`。
+- `new ZoteroToolkit()` 换成只挂 `UI / Prompt / ProgressWindow` 的本地 `MyToolkit`，其余 12 个从未注册的工具不再进包。
+- 热路径：自检去抖采用"移动截止时间"模型、按标签缓存主窗口引用、`autoReconcile(SettleMs)` / `syncMode` / `pageSyncOffset` / `enableShortcuts` 走偏好观察者镜像、滚动几何单趟读取、`onNotify` 的调试日志只在非 production 输出。
+- 测试覆盖：`test/toolkitSurface.test.ts`、`test/annotationCopy.test.ts`、`test/syncMode.test.ts`（含分标签模式与页码偏移对齐）、`test/splitViewIntegration.test.ts`（双 PDF 真实分屏集成测试）、`test/splitTabTitle.test.ts`、`test/readerEventBridge.test.ts` 与 `test/startup.test.ts`。
+- 本目录当前使用独立安装的 `node_modules`（不再使用符号链接）并已初始化 Git 仓库；分析与实测数据见 [OPTIMIZATION.md](OPTIMIZATION.md)。
 
 ## Features
 
@@ -74,10 +75,6 @@
 ### Quick Start with Command Palette
 
 Press `Shift + P` to open Zotero's command palette, then select **Split View Reader** to start split-view mode.
-
-<p align="center">
-  <img src="doc/command-example.png" width="650" alt="Command Palette" />
-</p>
 
 ### Right-Click Context Menu
 
@@ -107,7 +104,4 @@ Go to `Edit` → `Settings` → Click Split-View Reader to configure:
 - **Self-check after every scroll/zoom action**: Post-action correction of the secondary pane, with a configurable settle delay (100–5000 ms). Suspended while your latest gesture was on the secondary pane.
 - **Sync mode**: `Scroll position` (default) maps the primary pane's scroll offset onto the other pane; `Page` jumps the other pane to the primary's current page.
 - **Page offset**: Only used by the `Page` sync mode — the secondary pane shows the primary's page number plus this offset (e.g. `2` means secondary page = primary page + 2).
-
-<p align="center">
-  <img src="doc/svreader-setting.png" width="700" alt="Settings" />
-</p>
+- **Enable split-view keyboard shortcuts**: `Alt+Shift+S` (toggle sync), `Alt+Shift+X` (swap PDFs), `Alt+Shift+M` (toggle this tab's scroll/page mode), `Alt+Shift+A` (align current pages as page offset).

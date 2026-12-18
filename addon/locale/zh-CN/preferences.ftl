@@ -27,6 +27,9 @@ pref-sync-mode-page =
 pref-sync-mode-desc = "滚动位置"把主窗格的滚动偏移按比例映射到另一侧（默认）。"页码"让另一侧跳到主视图当前页，适合页数不同的文档对照，例如原文与译文。
 pref-page-sync-offset = 页码偏移：
 pref-page-sync-offset-desc = 仅"页码"同步方式使用：副窗格显示主视图页码加该偏移（例如 2 表示副窗格页 = 主视图页 + 2）。
+pref-enable-shortcuts =
+    .label = 启用分屏快捷操作
+pref-enable-shortcuts-desc = Alt+Shift+S 切换同步/自由滑动；Alt+Shift+X 交换左右 PDF；Alt+Shift+M 切换滚动/页码同步；Alt+Shift+A 以当前双侧页码差设为偏移。
 pref-section-appearance = 外观设置
 pref-scrollbar-color = 主视图滚动条颜色 (RGB):
 pref-scrollbar-color-desc = 设置主视图滚动条的高亮颜色。

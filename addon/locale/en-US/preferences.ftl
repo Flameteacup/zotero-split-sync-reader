@@ -27,6 +27,9 @@ pref-sync-mode-page =
 pref-sync-mode-desc = "Scroll position" maps the primary pane's scroll offset onto the other pane (default). "Page" jumps the other pane to the primary's current page, for documents whose page counts differ, such as an original and its translation.
 pref-page-sync-offset = Page offset:
 pref-page-sync-offset-desc = Only used by the "Page" sync mode: the secondary pane shows the primary's page number plus this offset (e.g. 2 means secondary page = primary page + 2).
+pref-enable-shortcuts =
+    .label = Enable split-view keyboard shortcuts
+pref-enable-shortcuts-desc = Alt+Shift+S: toggle sync; Alt+Shift+X: swap PDFs; Alt+Shift+M: toggle scroll/page mode; Alt+Shift+A: align current pages as offset.
 pref-section-appearance = Appearance
 pref-scrollbar-color = Primary view scrollbar color (RGB):
 pref-scrollbar-color-desc = Highlight color for the primary view scrollbar.
