@@ -5,20 +5,20 @@
   "description": "Adds split-view reading for same or different PDFs with optional primary-view action sync",
   "config": {
     "addonName": "Split-View Sync Reader",
-    "addonID": "split-view-sync-reader@local.fork",
+    "addonID": "split-view-sync-reader@flameteacup.github.io",
     "addonRef": "split-view-sync-reader",
     "addonInstance": "ZoteroSplitViewSyncReader",
     "prefsPrefix": "extensions.zotero.split-view-sync-reader"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/zerolfl/zotero-split-view-reader.git"
+    "url": "git+https://github.com/Flameteacup/zotero-split-view-reader.git"
   },
-  "author": "Fuling Lin",
+  "author": "Flameteacup (forked from Fuling Lin)",
   "bugs": {
-    "url": "https://github.com/zerolfl/zotero-split-view-reader/issues"
+    "url": "https://github.com/Flameteacup/zotero-split-view-reader/issues"
   },
-  "homepage": "https://github.com/zerolfl/zotero-split-view-reader#readme",
+  "homepage": "https://github.com/Flameteacup/zotero-split-view-reader#readme",
   "license": "AGPL-3.0-or-later",
   "scripts": {
     "start": "zotero-plugin serve",
@@ -27,6 +27,7 @@
     "lint:fix": "prettier --write . && eslint . --fix",
     "release": "zotero-plugin release",
     "test": "zotero-plugin test",
+    "test:unit": "esbuild test/splitTabTitle.test.ts test/readerEventBridge.test.ts --bundle --platform=node --format=esm --outdir=.scaffold/unit-tests --out-extension:.js=.mjs && mocha .scaffold/unit-tests/splitTabTitle.test.mjs .scaffold/unit-tests/readerEventBridge.test.mjs",
     "update-deps": "npm update --save"
   },
   "dependencies": {

@@ -173,7 +173,7 @@ describe("annotation copy", function () {
       },
     };
     const annotation = readerAnnotationJSON();
-    annotation.comment = "背景：NeRF可以解决水下问题";
+    annotation.comment = "Sample comment with 中文";
 
     (SplitViewFactory as any).setDataTransferAnnotations(
       dataTransfer,
@@ -184,7 +184,7 @@ describe("annotation copy", function () {
 
     assert.equal(
       payload["text/plain"],
-      `“copied annotation text” ([pdf](zotero://open-pdf/library/items/${attachmentKey}?page=1&annotation=${annotationKey})) 背景：NeRF可以解决水下问题`,
+      `“copied annotation text” ([pdf](zotero://open-pdf/library/items/${attachmentKey}?page=1&annotation=${annotationKey})) Sample comment with 中文`,
       "payload matches what Zotero copies from a single-file reader",
     );
   });
