@@ -14,7 +14,7 @@
       "id": "__addonID__",
       "strict_min_version": "8.0.0",
       "strict_max_version": "10.*",
-      "update_url": "https://github.com/Flameteacup/zotero-split-view-reader/releases/download/release/update.json"
+      "update_url": "https://github.com/Flameteacup/zotero-split-sync-reader/releases/download/release/update.json"
     }
   }
 }

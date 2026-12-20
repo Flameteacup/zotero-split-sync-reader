@@ -1,6 +1,6 @@
 # 体积与性能优化分析
 
-分析对象：`zotero-split-view-reader`（`split-view-sync-reader` v1.5.0）。
+分析对象：`zotero-split-sync-reader`（`split-view-sync-reader` v1.5.0）。
 数据均为实测：`du` / `stat` / `unzip -l` / `esbuild --metafile`，构建环境为 `NODE_ENV=production npm run build`（zotero-plugin-scaffold 0.8.2 + esbuild 0.25.12，目标 `firefox115`）。
 
 ## 1. 结果对比

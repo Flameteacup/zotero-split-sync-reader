@@ -12,13 +12,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Flameteacup/zotero-split-view-reader.git"
+    "url": "git+https://github.com/Flameteacup/zotero-split-sync-reader.git"
   },
   "author": "Flameteacup (forked from Fuling Lin)",
   "bugs": {
-    "url": "https://github.com/Flameteacup/zotero-split-view-reader/issues"
+    "url": "https://github.com/Flameteacup/zotero-split-sync-reader/issues"
   },
-  "homepage": "https://github.com/Flameteacup/zotero-split-view-reader#readme",
+  "homepage": "https://github.com/Flameteacup/zotero-split-sync-reader#readme",
   "license": "AGPL-3.0-or-later",
   "scripts": {
     "start": "zotero-plugin serve",

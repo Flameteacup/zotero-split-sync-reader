@@ -22,7 +22,7 @@
 
 ## Installation
 
-1. Download the latest `.xpi` file from [Releases](https://github.com/Flameteacup/zotero-split-view-reader/releases).
+1. Download the latest `.xpi` file from [Releases](https://github.com/Flameteacup/zotero-split-sync-reader/releases).
 2. In Zotero, go to `Tools` → `Plugins`.
 3. Click the gear icon and select `Install Plugin From File...`.
 4. Select the downloaded `.xpi` file.
